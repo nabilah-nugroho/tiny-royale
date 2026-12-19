@@ -1,0 +1,11 @@
+.env
+.env.*
+*.rbxl*
+*.rbxm*
+*.zip
+*.log
+*.pem
+*.key
+.DS_Store
+.vscode/
+*.lock.local

@@ -1,0 +1,30 @@
+{
+  "name": "TinyRoyale",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Tiny": {
+        "$ignoreUnknownInstances": true,
+        "$path": "src/ReplicatedStorage/Tiny"
+      }
+    },
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "TinyServer": {
+        "$ignoreUnknownInstances": true,
+        "$path": "src/ServerScriptService/TinyServer"
+      }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$ignoreUnknownInstances": true,
+        "TinyClient": {
+          "$ignoreUnknownInstances": true,
+          "$path": "src/StarterPlayer/StarterPlayerScripts/TinyClient"
+        }
+      }
+    }
+  }
+}
