@@ -376,6 +376,15 @@ function H.mount(s,fn)
  s.touchBox=frame(ui,0,0,1280,720)
  s.exit=round(s.touchBox,"Keluar",1231,113,66,"exit",fn.exit)
  s.slideBtn=round(s.touchBox,"Slide",947,573,99,"slide",fn.slide)
+ s.peekButtons={}
+ for _,side in {-1,1} do
+  local btn=button(s.touchBox,side<0 and "PeekLeft" or "PeekRight",side<0 and 854 or 946,211,82,82,paper,41,function() fn.peek(side) end)
+  btn.Visible=false btn.BackgroundTransparency=.23
+  txt(btn,side<0 and "‹" or "›",0,-6,82,82,62,white)
+  s.peekButtons[side]=btn
+ end
+ s.peekHelp=txt(ui,"",457,500,366,36,21,white,nil,2)
+ s.peekHelp.Visible=false
  s.zoomButton=round(s.touchBox,"Fokus",953,375,99,"focus",fn.zoom)
  local pop,edge=button(s.touchBox,"Pop",1011,330,164,164,night,82)
  pop.BackgroundTransparency=.33 edge.Color=col(line) edge.Thickness=4
@@ -525,6 +534,15 @@ function H.draw(s,tm,fill)
  s.driveBtn.UIStroke.Color=col(s.riding and teal or line)
  s.viewBtn.UIStroke.Color=col(s.third and teal or line)
  s.slideBtn.Visible=not s.riding
+ for side,btn in s.peekButtons do
+  btn.Visible=s.canPeek==true and s.mobile
+  btn.UIStroke.Color=col(s.peek==side and teal or line)
+  btn.BackgroundColor3=col(s.peek==side and 0x784F91 or paper)
+ end
+ s.peekHelp.Visible=s.canPeek==true and not s.mobile and not U.compact
+ s.peekHelp.Text=s.peek==-1 and "‹  Kiri" or s.peek==1 and "Kanan  ›" or s.pad and "LB   •   Intip   •   RB" or "Q   •   Intip   •   E"
+ s.pcTips.Visible=not s.pad and not s.canPeek
+ s.driveKey.Visible=not s.mobile and not U.compact and not s.canPeek
  if s.lastBlend~=s.viewBlend or s.equip~=s.lastEquip or s.wasZoom~=s.zoom or s.wasThird~=s.third then
   s.lastBlend=s.viewBlend s.wasThird=s.third
   s.wasZoom=s.zoom s.lastEquip=s.equip

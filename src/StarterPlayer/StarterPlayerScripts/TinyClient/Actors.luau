@@ -76,6 +76,7 @@ function H.snap(s,i,u,tm)
  else
   t.p=u[1] t.dir=u[2]
  end
+ t.peekTarget=(u[13] or Vector3.zero)*.56
  t.shield=u[12] or 0
  t.bar.BackgroundColor3=A.color(t.shield>tm and 0x80E9FF or 0xFF7964)
  t.target=u[1] t.face=u[2] t.stamp=tm t.hp=u[3] t.points=u[4] t.slide=u[6] t.riding=u[7] t.carry=u[8] t.refill=u[9]
@@ -85,7 +86,11 @@ end
 local function render(t,dt,tm,turn)
  local m=U.reduce and 0 or tm
  local start=t.p-y*2.973
+ if t.peek then
+  start+=t.peek*.48
+ end
  local base=CFrame.lookAt(start,start-t.dir)
+ if t.peek then base*=rot(0,0,t.peek:Dot(t.dir:Cross(y))*.20) end
  local lean=U.reduce and 0 or turn
  if t.riding then
   if not t.ride then
@@ -164,6 +169,7 @@ function H.others(s,dt,tm)
   local turn=t.dir:Cross(t.face).Y
   t.dir=look.Magnitude>.048 and look.Unit or t.face
   t.p=t.p:Lerp(t.target,alpha)
+  t.peek=(t.peek or Vector3.zero):Lerp(t.peekTarget or Vector3.zero,alpha)
   -- Distant characters update less often on small screens.
   local distance=(workspace.CurrentCamera.CFrame.Position-t.p).Magnitude
   t.dt=(t.dt or 0)+dt
@@ -183,6 +189,14 @@ function H.follow(s,root,hum,cam,dt,tm)
  local flat=v(front.X,0,front.Z)
  local turn=t.dir:Cross(flat).Y
  if flat.Magnitude>.035 then t.dir=flat.Unit end
+ -- Smooth entry, clamp immediately if cover moves into the camera path.
+ local reach=R.peekOffset(t.p,t.dir,s.peek,s.query)
+ local prior=s.peekOffset:Dot(t.dir:Cross(y))
+ local goal=reach:Dot(t.dir:Cross(y))
+ if prior*goal<=0 then prior=0 end
+ local amount=math.min(math.abs(goal),math.abs(prior)+dt*13)
+ s.peekOffset=t.dir:Cross(y)*(math.sign(goal)*amount)
+ origin+=s.peekOffset
  local offset=facing:VectorToWorldSpace(v(s.riding and 4.38 or 3.72,1.72,s.riding and 17.35 or 10.2))
  local target=(s.first or s.zoom) and 0 or 1
  local raw=s.viewBlend or target
@@ -214,7 +228,7 @@ end
 function H.direction(s,cam)
  local dir=cam.CFrame.LookVector
  local at=cam.CFrame.Position
- local from=R.eye(s.hero.p,s.riding)
+ local from=R.eye(s.hero.p,s.riding)+s.peekOffset
  local back=(from-at):Dot(dir)
  local wall=workspace:Raycast(at,dir*300,s.query)
  local depth=wall and wall.Distance or 300
@@ -229,7 +243,7 @@ function H.direction(s,cam)
  local tm=workspace:GetServerTimeNow()
  for _,t in s.people do
   if t.ally then continue end
-  local b=R.body(t.p,t.riding)
+  local b=R.body(t.p,t.riding)+(t.peek or Vector3.zero)
   local delta=b-at
   local n=delta:Dot(dir)
   if n<=back+.1 or n>=depth or t.hp<=0 then continue end
@@ -237,7 +251,7 @@ function H.direction(s,cam)
   local padding=math.min(2.1,n*(s.zoom and .014 or s.mobile and .044 or .028))
   if U.assist~=false and not direct and miss<2.184+padding and tm>=(t.shield or 0) then
    local score=if miss<2.184 then n else 350+miss/n*1000
-   local target=R.body(t.target or t.p,t.riding)
+   local target=R.body(t.target or t.p,t.riding)+(t.peekTarget or Vector3.zero)
    if score<best and (target-b).Magnitude<7 and not workspace:Raycast(at,target-at,s.query)
     and not workspace:Raycast(from,target-from,s.query) and (target-from).Magnitude>.1 then
     point=target best=score

@@ -186,6 +186,7 @@ local function revive(r,f,now)
  end
  f.shellUsed=false f.sprouted=false
  if f.id==10 then f.boost=now+3 passive(r,f,now) end
+ f.side=nil f.peek=nil
  f.respawn=nil f.soaked=0 f.hp=Rules.Health f.shield=now+2 f.nextAI=now+1.1 f.bag.refill=0 f.bag.nextCast=now
  for j,id in f.bag.slots do if id>0 then f.bag.energy[j]=Rules.Spells[id].charges end end
 end
@@ -217,19 +218,27 @@ local function tag(r,f,amount,actor,now)
   send(r,"pop",{remaining=f.lives,p=f.p,who=f.key,name=f.name,by=actor and actor.name or "Zona",source=actor and actor.key or 0})
  end
 end
+local function updatePeek(r,f,now)
+ if f.riding or f.hp<=0 or now-f.slide<(r.world==2 and .733 or .526) then f.side=nil end
+ if f.side then f.look=f.peekFacing end
+ f.peek=f.side and Rules.peekOffset(f.p,f.look,f.side,r.params) or nil
+end
+local function exposed(f)
+ return Rules.body(f.p,f.riding)+(f.peek or zero)*.56
+end
 local function cast(r,f,dir,now)
  if not Rules.cast(f.bag,now) then return end
  f.shield=0
  local id=f.bag.slots[f.bag.slot]
  local stats=Rules.Spells[id]
- local origin=Rules.eye(f.p,f.riding)
+ local origin=Rules.eye(f.p,f.riding)+(f.peek or zero)
  local length=stats.reach
  local obstacle=workspace:Raycast(origin,dir*length,r.params)
  if obstacle then length=obstacle.Distance end
  local hit=nil
  for _,other in ipairs(r.units) do
   if other~=f and other.hp>0 and (not f.team or other.team~=f.team) then
-   local delta=Rules.body(other.p,other.riding)-origin
+   local delta=exposed(other)-origin
    local along=delta:Dot(dir)
    local radius=2.184
    local dst=(delta-dir*along).Magnitude
@@ -251,12 +260,34 @@ end
 function M.input(r,p,op,value,now)
  local f=r.byPlayer[p]
  if r.phase~="live" or not f or f.hp<=0 or not f.root or not f.root.Parent then return end
- if op=="cast" and valid(value) and math.abs(value.Magnitude-1)<.025 then cast(r,f,value.Unit,now)
+ if op=="cast" then
+  local packet=type(value)=="table" and value or nil
+  local dir=packet and packet.dir or value
+  if not valid(dir) or math.abs(dir.Magnitude-1)>=.025 then return end
+  if f.side then
+   local facing=packet and packet.facing
+   if valid(facing) and math.abs(flat(facing).Magnitude-1)<.025 and facing:Dot(flat(dir))>=0 then
+    f.peekFacing=flat(facing).Unit
+   else
+    f.peekFacing=unit(flat(dir))
+   end
+   updatePeek(r,f,now)
+   if f.peek and packet and type(packet.reach)=="number" and packet.reach>=0 and packet.reach<f.peek.Magnitude then
+    f.peek=f.peek.Unit*packet.reach
+   end
+  end
+  cast(r,f,dir.Unit,now)
+ elseif op=="peek" then
+  if value==0 then f.side=nil
+  elseif type(value)=="table" and (value.side==-1 or value.side==1) and valid(value.facing) and math.abs(flat(value.facing).Magnitude-1)<.025 then
+   f.side=value.side f.peekFacing=flat(value.facing).Unit
+  else return end
+  updatePeek(r,f,now)
  elseif op=="slot" then Rules.equip(f.bag,value)
  elseif op=="reload" then Rules.reload(f.bag,now)
  elseif op=="ride" and now>=(f.rideAt or 0) then
-  f.riding=not f.riding f.rideAt=now+.55
- elseif op=="slide" and not f.riding and now>f.slide+1.12 then f.slide=now
+  f.riding=not f.riding f.rideAt=now+.55 updatePeek(r,f,now)
+ elseif op=="slide" and not f.riding and now>f.slide+1.12 then f.slide=now updatePeek(r,f,now)
  end
 end
 local function botStep(r,f,now,dt,brain)
@@ -280,7 +311,7 @@ local function botStep(r,f,now,dt,brain)
   if f.lock>now then heading=f.detour end
   f.step=unit(heading)
   if target and now>=f.nextAI and best<96 and f.bag.refill==0 then
-   local delta=Rules.body(target.p,target.riding)-Rules.eye(f.p,f.riding)
+   local delta=exposed(target)-Rules.eye(f.p,f.riding)
    local spread=target.player and 4.2 or 3.4
    local jitter=v(math.random()-.5,math.random()-.5,math.random()-.5)*spread*1.75
    if math.random()<.25 then jitter=jitter*.16 end
@@ -374,6 +405,7 @@ local function playerStep(r,f,now,dt)
   return
  end
  f.p=pos f.look=unit(flat(hr.CFrame.LookVector))
+ updatePeek(r,f,now)
  claimYolk(r,f,now)
  sneak(r,f,now)
  D.touch(r,f,now)
@@ -408,7 +440,7 @@ function M.snapshot(r)
  for i,f in ipairs(r.units) do
   if f.player and not f.departed then most=math.max(most,f.loot) end
   if f.lives>0 then left=left+1 end
-  data[i]={f.p,f.look,f.hp,f.points,f.bag.slots[f.bag.slot],f.slide,f.riding==true,f.carry~=nil,f.bag.refill,f.lives,f.respawn or 0,f.shield or 0}
+  data[i]={f.p,f.look,f.hp,f.points,f.bag.slots[f.bag.slot],f.slide,f.riding==true,f.carry~=nil,f.bag.refill,f.lives,f.respawn or 0,f.shield or 0,f.peek}
  end
  for player,f in pairs(r.byPlayer) do
   if r.members[player] then

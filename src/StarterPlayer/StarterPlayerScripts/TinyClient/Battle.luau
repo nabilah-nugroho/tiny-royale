@@ -167,6 +167,9 @@ local function hud(s)
    if alive() then s.call("ride") end
   end,
   exit=function() requestExit(s) end,
+  peek=function(side)
+   if s.zoom and not s.riding and not s.waiting and not s.out then s.peek=s.peek==side and 0 or side end
+  end,
   zoom=function() s.zoom=not s.zoom end,
  }
  HUD.mount(s,actions)
@@ -478,9 +481,11 @@ function B.render(dt)
   s.alert.Text=tm<s.statusUntil and s.status or (s.hero.carry and "Antar nasi ke kasir" or rad-dist<18 and "Zona mendekat!" or "")
  end
  local boosted=s.boost>tm
- local sprint=s.mobile or s.sprint
+ s.canPeek=s.zoom and not s.riding and not sliding and waitFor<=0
+ if not s.canPeek then s.peek=0 end
+ local sprint=not s.zoom and (s.mobile or s.sprint)
  Ride.steer(s,dt,root,hum,boosted)
- local pace=waitFor>0 and 0 or s.riding and (boosted and 54 or 42) or sliding and 33 or s.zoom and 16 or boosted and 39 or sprint and 31 or 22
+ local pace=waitFor>0 and 0 or s.riding and (boosted and 54 or 42) or sliding and 33 or s.zoom and R.ScopeSpeed or boosted and 39 or sprint and 31 or 22
  local wet=s.data and tm<(s.data.soaked or 0)
  if wet then pace*=.56 end
  if pace==0 or sliding or s.riding or wet then s.pace=pace
@@ -514,6 +519,12 @@ function B.render(dt)
  local targetFov=s.zoom and 42 or U.reduce and 75 or sliding and 84 or sprint and move>.1 and 80 or 75
  cam.FieldOfView=cam.FieldOfView+(targetFov-cam.FieldOfView)*(1-math.exp(-dt*(s.zoom and 19 or 12)))
  Actors.follow(s,root,hum,cam,dt,tm)
+ -- On touch, the rig can face a different way from the scope.
+ local facing=s.hero.dir
+ if s.peekSent~=s.peek or (s.peek~=0 and tm>=s.peekSync and facing:Dot(s.peekFacing)<.999) then
+  s.call("peek",s.peek==0 and 0 or {side=s.peek,facing=facing})
+  s.peekSent=s.peek s.peekFacing=facing s.peekSync=tm+.13
+ end
  if s.arrival and waitFor<=0 then
   s.arrival=false
   if s.third then kindle(s,s.hero.p+cam.CFrame.RightVector*2.3,s.info.me,false)
@@ -566,7 +577,8 @@ function B.render(dt)
  if waitFor<=0 and (s.fire or (s.pending or 0)>tm) and tm>=s.nextFire and fill<=0 and s.bag.energy[s.bag.slot]>0 then
   s.pending=nil
   s.nextFire=tm+R.Spells[s.held].rate+.003 s.kick=1
-  s.call("cast",Actors.direction(s,cam))
+  local aim=Actors.direction(s,cam)
+  s.call("cast",s.peek==0 and aim or {dir=aim,facing=facing,reach=s.peekOffset.Magnitude})
   s.hero.rig.pop=tm
   if not U.reduce and not s.zoom then
    local seed=s.third and s.hero.hand.LightSeed or s.seed

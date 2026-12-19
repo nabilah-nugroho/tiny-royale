@@ -4,6 +4,7 @@ local Gui=game:GetService("GuiService")
 local RS=game:GetService("ReplicatedStorage"):WaitForChild("Tiny")
 local Controller={}
 local function clear(s)
+ s.peek=0 s.peekSent=0 s.peekOffset=Vector3.zero
  s.fire=false s.zoom=false s.pending=nil s.touch=nil s.drag=Vector2.zero
  s.heldKey=false s.sprint=false
 end
@@ -49,10 +50,17 @@ function Controller.start(s,fn)
  bind("Focus",{K.MouseRightButton,K.Z,K.ButtonL2},function() s.zoom=true end,function() s.zoom=false end)
  bind("Sprint",{K.LeftShift,K.RightShift,K.ButtonL3},function() s.sprint=true end,function() s.sprint=false end)
  bind("Reload",{K.R,K.ButtonX},fn.reload)
- bind("Ride",{K.E,K.ButtonR1},fn.ride)
+ local function sideKey(side,normal)
+  return function()
+   if s.zoom and not s.riding then s.peek=side else normal() end
+  end,function() if s.peek==side then s.peek=0 end end
+ end
+ bind("Ride",{K.E,K.ButtonR1},sideKey(1,fn.ride))
+ bind("LeftBumper",{K.ButtonL1},sideKey(-1,function() end))
  bind("View",{K.V,K.DPadUp},fn.view)
  bind("Slide",{K.C,K.ButtonB},fn.slide)
- bind("Swap",{K.Q,K.ButtonY},fn.change)
+ bind("Swap",{K.Q},sideKey(-1,fn.change))
+ bind("PadSwap",{K.ButtonY},fn.change)
  bind("Slot1",{K.One},function() fn.slot(1) end)
  bind("Slot2",{K.Two},function() fn.slot(2) end)
  bind("ToggleHUD",{K.H,K.DPadLeft},fn.compact)
@@ -70,7 +78,10 @@ function Controller.start(s,fn)
  listen(UIS.TouchEnded,function(o)
   if o==s.touch then s.touch=nil s.fire=s.heldKey end
  end)
- local function cancel() clear(s) end
+ local function cancel()
+  if (s.peekSent or 0)~=0 then s.call("peek",0) end
+  clear(s)
+ end
  listen(Gui.MenuOpened,cancel)
  listen(UIS.TextBoxFocused,cancel)
  listen(UIS.WindowFocusReleased,cancel)

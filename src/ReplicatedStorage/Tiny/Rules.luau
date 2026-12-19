@@ -36,6 +36,17 @@ end
 function R.eye(p,riding)
  return p+Vector3.yAxis*(riding and 2.26 or 1.03)
 end
+-- Camera and server muzzle share a bounded, collision-tested lateral reach.
+R.ScopeSpeed=9
+function R.peekOffset(p,forward,side,params)
+ if side~=1 and side~=-1 then return Vector3.zero end
+ local right=forward:Cross(Vector3.yAxis)
+ if right.Magnitude<.01 then return Vector3.zero end
+ local delta=right.Unit*(side*1.65)
+ local hit=workspace:Spherecast(R.eye(p,false),.32,delta,params)
+ if hit then return delta.Unit*math.max(0,hit.Distance-.08) end
+ return delta
+end
 R.Lives=3
 R.Health=160
 R.Jackpot=60
