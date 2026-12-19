@@ -43,29 +43,41 @@ local function portrait(parent,x,y,size,item)
 end
 local function show(parent,item,x,y)
  local c=shades[item.tier]
- local box=f(parent,x,y,428,164,night,21) U.stroke(box,3,c)
+ -- Mount only after the entire card is ready.
+ local box=f(nil,x,y,428,164,night,21) U.stroke(box,3,c)
  portrait(box,1,1,155,item)
  t(box,R.Species[item.w],152,8,257,37,28,U.ink)
- t(box,R.Tiers[item.tier].."  •  "..(R.Odds[item.tier]/100).."%",152,47,257,30,23,0x853E08)
+ t(box,R.ItemRarities[item.tier].."  •  "..(R.Odds[item.tier]/100).."%",152,47,257,30,23,0x853E08)
  t(box,R.Sizes[item.size].."  /  "..R.Mutations[item.mutation],145,79,272,32,21,U.teal)
  local odds=R.Odds[item.tier]*R.MOdds[item.mutation]*R.SOdds[item.size]/1e10
  t(box,string.format("Kombinasi %.8g%%",odds),146,112,270,24,17,U.ink)
  t(box,R.Worlds[item.w].name.."   +"..item.value.." koin",152,135,257,23,16,0x984009)
+ box.Parent=parent
  return box
 end
+function L.dismiss()
+ local current=L.last
+ L.last=nil
+ if current then current:Destroy() end
+end
 function L.reveal(item)
- if L.last then L.last:Destroy() end
+ L.dismiss()
  if U.compact and U.content:FindFirstChild("RoundHUD") then U.sfx(item.tier>=5 and "win" or "pickup") return end
- local box=show(U.root,item,24,224) box.Name="CollectionReveal"
- L.last=box box.ZIndex=28
+ local box=show(nil,item,24,224) box.Name="CollectionReveal"
+ box.ZIndex=28
+ local function close()
+  if L.last==box then L.dismiss() end
+ end
+ local skip=U.node("TextButton",box,{Name="DismissItem",Text="",BackgroundTransparency=1,ZIndex=5,Size=UDim2.fromScale(1,1)})
+ skip.Activated:Connect(close)
+ L.last=box
+ task.delay(item.tier>=5 and 3.25 or 1.68,close)
+ box.Parent=U.content
  if not U.reduce then
   box.Position=UDim2.fromOffset(-445,224)
   U.tween(box,.28,{Position=UDim2.fromOffset(24,224)},true)
  end
- local skip=U.node("TextButton",box,{Text="",BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
- skip.Activated:Connect(function() box:Destroy() end)
  U.sfx(item.tier>=5 and "win" or "pickup")
- task.delay(item.tier>=5 and 3.25 or 1.68,function() box:Destroy() end)
 end
 function L.open(M,home)
  local a=M.pref

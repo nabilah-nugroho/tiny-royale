@@ -8,7 +8,7 @@ R.Worlds = {
  {name="Sawah", tint=0xFFDD67, sky=0xFFE5AE, names={"Katak","Kodok","Bunglon"}, items={"Lotus Splash","Padi Wand","Caping Spin"}, hues={0x62E2FF,0xFFE03A,0xFF9263}, places={"Gubuk bambu","Kolam","Panen raya","Jembatan"}}
 }
 R.Species={"Embun Jamur","Busa Bebek","Tunas Nasi","Kunang Padi"}
-R.Tiers={"Common","Uncommon","Rare","Epic","Legendary","Mythical","Secret"}
+R.ItemRarities={"Common","Uncommon","Rare","Epic","Legendary","Mythical","Secret"}
 R.Odds={5000,2500,1500,700,250,45,5}
 R.Mutations={"Normal","Golden","Crystal","Rainbow","Cosmic"}
 R.MOdds={8500,1000,350,125,25}

@@ -297,13 +297,14 @@ function B.message(kind,x)
    local waiting=me[3]<=0 and (me[11] or 0)>0
    s.shield=me[12] or 0
    if waiting and not s.waiting then
-    s.waiting=me[11] s.fire=false s.zoom=false s.touch=nil s.pending=nil s.heldKey=false s.edges.Visible=false
+    Controls.clear(s)
+    s.waiting=me[11] s.edges.Visible=false
     s.hero.group.Parent=nil s.equip.Parent=nil
     s.hud.Visible=false s.returnCard.Visible=true
    elseif s.waiting and not waiting then
     s.waiting=nil s.hud.Visible=true s.returnCard.Visible=false
     s.hero.group.Parent=s.third and s.effects or nil s.equip.Parent=s.effects
-    s.fire=false s.pending=nil s.lastSlide=-100 s.lastLife=nil
+    s.nextFire=0 s.lastSlide=-100 s.lastLife=nil s.statusUntil=0
     s.arrival=true s.pace=nil s.kick=0 s.followDist=nil s.nearGift=nil U.sfx("ready")
    end
   end

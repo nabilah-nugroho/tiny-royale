@@ -7,6 +7,7 @@ local function clear(s)
  s.fire=false s.zoom=false s.pending=nil s.touch=nil s.drag=Vector2.zero
  s.heldKey=false s.sprint=false
 end
+Controller.clear=clear
 function Controller.stop(s)
  clear(s)
  if s.inputs then s.inputs:Destroy() s.inputs=nil end

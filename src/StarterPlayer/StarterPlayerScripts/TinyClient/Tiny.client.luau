@@ -9,6 +9,7 @@ local Menu=require(script.Parent:WaitForChild("Menu"))
 local Battle=require(script.Parent:WaitForChild("Battle"))
 local remote=Shared:WaitForChild("Play")
 local Social=require(script.Parent:WaitForChild("Social"))
+local Album=require(script.Parent:WaitForChild("Album"))
 local playing=false
 local controls
 local function call(...) remote:FireServer(...) end
@@ -22,12 +23,13 @@ pcall(function()
 end)
 pcall(function() self.PlayerGui.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor end)
 local function movement(on)
+ Album.dismiss()
+ Battle.stop()
  Social.stop()
  Social.controls=controls
  playing=on
  if controls then if on then controls:Enable() else controls:Disable() end end
  if not on then
-  Battle.stop()
   local cam=workspace.CurrentCamera
   cam.CameraType=Enum.CameraType.Scriptable
   Input.MouseIconEnabled=true Input.MouseBehavior=Enum.MouseBehavior.Default
@@ -37,6 +39,8 @@ end
 task.spawn(function()
  local module=self:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule",15)
  if module then
+  local character=self.Character or self.CharacterAdded:Wait()
+  character:WaitForChild("Humanoid",5)
   local ok,c=pcall(function() return require(module):GetControls() end)
   if ok and c then controls=c Social.controls=c if not playing then c:Disable() end end
  end
@@ -74,7 +78,7 @@ remote.OnClientEvent:Connect(function(op,data)
  if op=="surprise" then surprise(data) return end
  if op=="earned" then
   Menu.pref.coins=data.coins Menu.pref.level=data.level
-  if data.item then table.insert(Menu.pref.book,data.item) require(script.Parent.Album).reveal(data.item)
+  if data.item then table.insert(Menu.pref.book,data.item) Album.reveal(data.item)
   else U.note("+"..data.value.." koin") U.sfx("pickup") end
   return
  end
