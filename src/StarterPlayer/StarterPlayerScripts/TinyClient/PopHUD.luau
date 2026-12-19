@@ -147,7 +147,7 @@ function H.layout(s)
  s.reload.Visible=touch or full
  s.board.Visible=full or s.out==true
  s.boardScale.Scale=touch and .8 or 1
- s.board.Position=UDim2.fromOffset(15,149) s.radar.Visible=full s.brand.Visible=full if s.teamLabel then s.teamLabel.Visible=full end
+ s.board.Position=UDim2.fromOffset(15,96) s.radar.Visible=full if s.teamLabel then s.teamLabel.Visible=full end
  s.timer.Parent.Position=UDim2.fromOffset(236,13)
  s.hudSwitch.Position=UDim2.fromOffset(1198,12)
  s.hudSwitch.Size=UDim2.fromOffset(66,55)
@@ -203,7 +203,7 @@ local function scope(parent)
  return overlay
 end
 local function standings(s)
- local board=frame(U.content,15,149,242,136)
+ local board=frame(U.content,15,96,242,136)
  s.boardScale=U.scale(board) board.Name="TopKO" s.board=board
  s.ranks={}
  for i=1,3 do
@@ -320,7 +320,6 @@ function H.mount(s,fn)
  end
  standings(s)
  s.scope=scope(ui)
- s.brand=U.logo(ui,17,69,.92)
  s.radar=U.plan(ui,s.info.world,1040,12,139)
  s.radar.Name="MiniMap"
  s.teamDots={}
