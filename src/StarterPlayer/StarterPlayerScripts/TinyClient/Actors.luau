@@ -41,7 +41,7 @@ function H.make(s,i)
  if unit.fx>1 then
   for j=1,4 do t.fx[j]=A.aura(folder,unit.fx,j) end
  end
- if not unit.bot and unit.tier then
+ if i~=s.info.me and not unit.bot and unit.tier then
   local own=i==s.info.me
   local tag=U.node("BillboardGui",body,{Name="JejakJuara",Adornee=body.PrimaryPart,
    Size=UDim2.fromOffset(100,24),StudsOffsetWorldSpace=v(0,body:GetExtentsSize().Y+(own and .61 or 1.1),0),
@@ -127,7 +127,7 @@ local function render(t,dt,tm,turn)
  local motion=math.min(1,t.speed/22)*math.sin(t.rig.step)
  local fill=t.refill and math.clamp(t.refill-tm,0,1) or 0
  local reload=math.sin(fill*math.pi)
- local held=q*cf(-.424,1.942+.091*motion+.16*pop-.32*reload,2.17-.23*pop)*rot(-.255*pop-.052,.079,-.071+.049*motion-.46*reload)
+ local held=q*cf(-.424,1.942+.091*motion+.16*pop-.41*reload,2.17-.31*pop-.17*reload)*rot(-.255*pop-.052,.079+.28*reload,-.071+.049*motion-.64*reload)
  t.hand:PivotTo(held)
  for i,arm in pairs(t.arms) do
   local shoulder=q:PointToWorldSpace(arm.shoulder+v(0,.27,0))

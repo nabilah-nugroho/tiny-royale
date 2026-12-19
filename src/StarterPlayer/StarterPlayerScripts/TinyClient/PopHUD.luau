@@ -7,8 +7,8 @@ local Toy=require(script.Parent:WaitForChild("PopArt"))
 local UIS=game:GetService("UserInputService")
 local H={}
 local frame,txt,node,col=U.frame,U.text,U.node,A.color
-local white,night,yellow,mint=U.white,U.ink,0xFFCC44,0x1EC590
-local paper,teal,amber,line=0x37263F,0xBEEFFF,0xFFCE55,0xCFB3E5
+local white,night,yellow,mint=0xFFF6DF,0x162443,0xFFCB39,0x66FACC
+local paper,teal,amber,line=0x142442,0x91F1DB,0xFFD35A,0xFFF0CE
 local mid=Vector2.new(.5,.5)
 local function bar(root,x,y,w,h,c,angle)
  local p=frame(root,x,y,w,h,c,math.min(w,h)/2)
@@ -91,7 +91,7 @@ end
 local function plate(p,x,y,w,h)
  local box=frame(p,x,y,w,h,paper,math.min(16,h/2))
  box.BackgroundTransparency=.225 U.stroke(box,1.6,line).Transparency=.46 box:SetAttribute("Twilight",true)
- node("UIGradient",box,{Color=ColorSequence.new(col(0xFFFFFF),col(0xD9CDF5)),Rotation=90})
+ node("UIGradient",box,{Color=ColorSequence.new(col(0xFFFFFF),col(0xDEEBFF)),Rotation=90})
  return box
 end
 local function button(p,name,x,y,w,h,c,r,fn)
@@ -119,18 +119,18 @@ local function itemIcon(p,w,i)
 end
 local function slot(p,s,i,fn)
  local box,edge=button(p,"Slot"..i,0,0,200,87,paper,15,function() fn(i) end)
- box.BackgroundTransparency=.24 box:SetAttribute("Twilight",true)
+ box.BackgroundTransparency=.09 box:SetAttribute("Twilight",true)
  local empty=icon(box,"loot",43,45,54,0x73A5B3)
- local name=txt(box,"",82,8,117,29,22,night)
+ local name=txt(box,"",82,8,117,29,21,white)
  local amt=txt(box,"",84,34,112,42,34,night)
  local fill=frame(box,11,79,178,5,0xD7EAEF,5)
  local value=frame(fill,0,0,178,5,yellow,5)
- local chip=frame(box,10,-10,37,29,0xDFCEF2,9)
+ local chip=frame(box,10,-10,37,29,0xFFE6A2,9)
  txt(chip,tostring(i),0,0,37,28,21,night)
  return {button=box,edge=edge,name=name,amt=amt,fill=fill,value=value,chip=chip,empty=empty}
 end
 local function key(parent,k,x,y,w)
- local a=frame(parent,x,y,w or 36,32,0xE8DCFF,8)
+ local a=frame(parent,x,y,w or 36,32,0xFFE6A2,8)
  txt(a,k,2,0,(w or 36)-4,32,21,night)
  return a
 end
@@ -138,8 +138,8 @@ function H.layout(s)
  local touch=UIS.PreferredInput==Enum.PreferredInput.Touch
  local pad=UIS.PreferredInput==Enum.PreferredInput.Gamepad
  s.mobile=touch s.pad=pad
- local full=not U.compact
- local reveal=U.root:FindFirstChild("CollectionReveal")
+ local full=not U.compact and not s.zoom
+ local reveal=U.content:FindFirstChild("CollectionReveal")
  if reveal and not full then reveal:Destroy() end
  s.touchBox.Visible=touch s.keys.Visible=not touch and full
  s.driveBtn.Visible=touch or full
@@ -151,7 +151,7 @@ function H.layout(s)
  s.timer.Parent.Position=UDim2.fromOffset(236,13)
  s.hudSwitch.Position=UDim2.fromOffset(1198,12)
  s.hudSwitch.Size=UDim2.fromOffset(66,55)
- s.hudSwitch.BackgroundColor3=col(full and paper or 0x875CB1)
+ s.hudSwitch.BackgroundColor3=col(full and paper or 0x28496B)
  s.hudLabel.Text=touch and "HUD" or (pad and "←" or "H")
  for _,star in s.stars do star.Visible=true end
  for _,feed in s.toasts do feed.Visible=full or feed:GetAttribute("Personal")==true end
@@ -169,7 +169,7 @@ function H.layout(s)
  s.reloadKey.TextLabel.Text=pad and "X" or "R"
  for i,k in ipairs(s.slots) do
   k.chip.Visible=not touch and not pad and full
-  k.button.Position=UDim2.fromOffset(432+(i-1)*215,559)
+  k.centered=nil
  end
  s.reload.Position=UDim2.fromOffset(touch and 326 or 868,557)
 end
@@ -270,17 +270,17 @@ function H.pop(s,event)
   game:GetService("Debris"):AddItem(badge,1.38)
  end
  box:SetAttribute("Personal",own or victim)
- box.Visible=not U.compact or own or victim
+ box.Visible=(not U.compact and not s.zoom) or own or victim
  local who=event.source==0 and "Zona" or own and "Kamu" or event.by
  txt(box,who,6,0,134,42,21,own and teal or night)
  local stamp=frame(box,145,6,52,30,event.source==0 and U.red or yellow,9)
  txt(stamp,"KO",0,0,52,30,20,night)
  txt(box,victim and "Kamu" or event.name,202,0,134,42,21,victim and 0xFF998D or night)
  local function layout()
-  for i,o in ipairs(s.toasts) do o.Position=UDim2.fromOffset(s.mobile and 695 or 915,(s.mobile and 122 or 164)+44*(i-1)) end
+  for i,o in ipairs(s.toasts) do o.Position=UDim2.fromOffset(s.mobile and 21 or 913,(s.mobile and 442 or 155)+44*(i-1)) end
  end
  table.insert(s.toasts,1,box)
- if #s.toasts>(s.mobile and 2 or 3) then table.remove(s.toasts):Destroy() end
+ if #s.toasts>(s.mobile and 1 or 2) then table.remove(s.toasts):Destroy() end
  layout()
  task.delay(3.2,function()
   if not box.Parent then return end
@@ -299,7 +299,7 @@ local function vitals(s,ui)
  s.lifeGrad=node("UIGradient",s.fill,{Color=ColorSequence.new(col(0xC2FF64),col(0x4CD250)),Rotation=90})
  s.empty=frame(h,155,38,301,4,0x3E2B52,2)
  s.energy=frame(s.empty,0,0,301,4,yellow,2)
- s.ammoReadout=txt(h,"",0,0,0,0,10,white) s.ammoReadout.Visible=false
+ s.ammoReadout=txt(h,"",124,-48,220,42,29,white,nil,3) s.ammoReadout.Visible=false
  s.stars={}
  local lives=plate(s.board,0,141,116,34)
  for j=1,R.Lives do s.stars[j]=txt(lives,"♥",3+(j-1)*37,0,36,33,26,white,nil,1.5) end
@@ -347,7 +347,7 @@ function H.mount(s,fn)
  frame(status,263,14,2,32,0xC4DFE5)
  icon(status,"pop",291,30,35,amber)
  s.ko=txt(status,"",311,0,44,60,30,amber)
- s.map=plate(ui,568,13,213,46) s.map.UIStroke.Color=col(0xD687FF) s.map.UIStroke.Thickness=3
+ s.map=plate(ui,568,13,213,46) s.map.UIStroke.Color=col(0xFFE6A2) s.map.UIStroke.Thickness=1.7
  txt(s.map,"Arena: "..s.world.name,4,0,205,46,23,white,nil,1.3)
  vitals(s,ui)
  s.slots={slot(ui,s,1,fn.slot),slot(ui,s,2,fn.slot)}
@@ -396,7 +396,7 @@ function H.mount(s,fn)
  local shell=frame(bullet,-15,14,30,28,nil,5) U.stroke(shell,5,white)
  bar(bullet,0,34,31,4,white)
  bar(pop,116,48,5,27,white,23) bar(pop,116,48,5,27,white,113)
- s.alert=txt(ui,"",444,185,392,37,23,yellow,nil,3)
+ s.alert=txt(ui,"",420,75,440,37,22,yellow,nil,3)
  s.count=txt(ui,"",207,210,866,103,69,yellow,nil,5)
  s.center=frame(ui,640,360,0,0)
  s.mark=txt(ui,"",-1,0,148,43,30,yellow,nil,3)
@@ -440,6 +440,7 @@ function H.snapshot(s,x,me)
  if s.lastLife~=life then
   s.fill.Size=UDim2.fromScale(life/R.Health,1)
   s.hp.Text=life.." / "..R.Health
+  s.lifeGrad.Color=ColorSequence.new(col(life<=40 and 0xFF9B62 or 0xA4F892),col(life<=40 and 0xF14551 or 0x28CC99))
   if s.chipTween then s.chipTween:Cancel() end
   if s.lastLife and life<s.lastLife and not U.reduce then
    s.chipTween=U.tween(s.lost,.52,{Size=s.fill.Size})
@@ -456,7 +457,7 @@ function H.snapshot(s,x,me)
  for i,k in ipairs(s.slots) do
   local item=s.bag.slots[i]
   local active=s.bag.slot==i
-  k.button.Visible=item>0 or (not s.mobile and not U.compact)
+  k.button.Visible=item>0 and not s.zoom
   if k.id~=item then
    if k.view then k.view:Destroy() end
    k.view=item>0 and itemIcon(k.button,s.info.world,item) or nil
@@ -465,7 +466,7 @@ function H.snapshot(s,x,me)
    k.id=item
   end
   local hue=active and 0xFFE059 or line
-  k.button.BackgroundColor3=col(active and 0x61405B or paper)
+  k.button.BackgroundColor3=col(active and 0x28496B or paper)
   k.edge.Color=col(hue) k.edge.Thickness=active and 4 or 2
   k.chip.BackgroundColor3=col(active and hue or U.ice)
   k.amt.TextColor3=col(active and white or 0xE2D8ED)
@@ -513,6 +514,14 @@ function H.damage(s,event)
  end)
 end
 function H.draw(s,tm,fill)
+ if s.focusLayout~=s.zoom then s.focusLayout=s.zoom H.layout(s) end
+ s.alert.Visible=not s.zoom or (s.lastLife or 160)<=40 or tm<s.statusUntil or s.alert.Text:find("zona")~=nil
+ s.ammoReadout.Visible=s.zoom
+ for i,k in ipairs(s.slots) do
+  local single=s.slots[2].id==0
+  k.button.Visible=not s.zoom and (k.id or 0)>0
+  if k.button.Visible and k.centered~=single then k.centered=single k.button.Position=UDim2.fromOffset(single and 540 or 432+(i-1)*215,559) end
+ end
  if s.radar.Visible and s.hero.p then
   local pos=s.hero.p-s.info.origin
   s.arrow.Position=UDim2.fromOffset(69.5+math.clamp(pos.X*.35,-61,61),69.5+math.clamp(pos.Z*.35,-61,61))
@@ -520,23 +529,23 @@ function H.draw(s,tm,fill)
   s.arrow.Rotation=math.deg(math.atan2(dir.X,-dir.Z))
  end
  local age=tm-(s.damageAt or 0)
- local red=math.clamp(1-age/.56,0,1)
+ local red=math.max(math.clamp(1-age/.51,0,1),(s.lastLife or 160)<=40 and .39 or 0)
  s.edges.Visible=red>0
  if red>0 then
   local opacity=(U.reduce and .112 or .26)*red*red
   for _,rim in s.rims do rim.BackgroundTransparency=1-opacity end
  end
  local hit=tm<s.markUntil
- s.mark.Visible=hit and U.reduce==true
+ s.mark.Visible=hit and (U.reduce==true or s.finish or s.chain>=3)
  s.scope.Visible=s.zoom
- s.driveBtn.BackgroundColor3=col(s.riding and 0x784F91 or paper)
+ s.driveBtn.BackgroundColor3=col(s.riding and 0x28496B or paper)
  s.driveBtn.UIStroke.Color=col(s.riding and teal or line)
  s.viewBtn.UIStroke.Color=col(s.third and teal or line)
  s.slideBtn.Visible=not s.riding
  for side,btn in s.peekButtons do
   btn.Visible=s.canPeek==true and s.mobile
   btn.UIStroke.Color=col(s.peek==side and teal or line)
-  btn.BackgroundColor3=col(s.peek==side and 0x784F91 or paper)
+  btn.BackgroundColor3=col(s.peek==side and 0x28496B or paper)
  end
  s.peekHelp.Visible=s.canPeek==true and not s.mobile and not U.compact
  s.peekHelp.Text=s.peek==-1 and "‹  Kiri" or s.peek==1 and "Kanan  ›" or s.pad and "LB   •   Intip   •   RB" or "Q   •   Intip   •   E"
@@ -549,9 +558,10 @@ function H.draw(s,tm,fill)
    if p:IsA("BasePart") then p.LocalTransparencyModifier=(s.zoom or s.third) and 1 or math.min(1,s.viewBlend*3.8) end
   end
  end
- local gap=(s.zoom and 9 or 14)+(U.reduce and 0 or s.kick*9)
+ local gap=(s.zoom and 6 or 11)+(U.reduce and 0 or s.kick*6)
  for i,q in ipairs(s.cross) do
   local a=i*math.pi/2
+  q.Visible=not s.zoom or hit
   q.Position=UDim2.fromOffset(gap*math.cos(a),gap*math.sin(a))
   q.BackgroundColor3=col(tm<s.flash and 0xFC4248 or hit and yellow or tm<(s.assistUntil or 0) and U.mint or white)
   local line=s.hitLines[i]
@@ -565,7 +575,7 @@ function H.draw(s,tm,fill)
   end
  end
  s.pulse.BackgroundColor3=col(fill>0 and mint or s.fire and 0xFFA030 or yellow)
- s.zoomButton.BackgroundColor3=col(s.zoom and 0x784F91 or paper)
+ s.zoomButton.BackgroundColor3=col(s.zoom and 0x28496B or paper)
  s.zoomButton.UIStroke.Color=col(s.zoom and teal or line)
  s.slideBtn.UIStroke.Color=col(tm-s.lastSlide<1.19 and U.red or line)
  s.charge.Visible=fill>0

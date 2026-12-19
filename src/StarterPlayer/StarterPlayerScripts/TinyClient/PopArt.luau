@@ -33,7 +33,33 @@ function P.toy(parent,w,id,firstPerson)
  local front=cf(0,.083,.53)*rot(math.pi*.5,0,0)
  d(m,front,.362,.193,c[2])
  gild(d(m,front*cf(0,.11,0),.345,.071,gold))
- b(m,cf(0,.081,.702),.607,.59,.56,hue,"LightSeed").Material=Enum.Material.Neon
+ -- Short capsule, twin jets or long-barrel precision launcher.
+ local length=({.95,.79,1.48})[id]
+ local function tube(x,z,r,l,tint)
+  return enamel(d(m,cf(x,.081,z)*rot(math.pi/2,0,0),r,l,tint))
+ end
+ if id==2 then
+  for _,side in {-1,1} do
+   tube(side*.192,.755,.178,.46,c[2])
+   gild(tube(side*.192,.961,.17,.095,gold))
+   tube(side*.192,1.016,.111,.06,hue)
+  end
+ elseif id==3 then
+  tube(0,1,.248,.96,c[2]).Material=Enum.Material.Metal
+  tube(0,1.33,.312,.28,c[1])
+  gild(tube(0,1.51,.31,.086,gold))
+  tube(0,1.56,.215,.058,ink)
+ else
+  tube(0,.742,.324,.274,c[1])
+  gild(tube(0,.903,.307,.08,gold))
+ end
+ b(m,cf(0,.081,length),id==2 and .09 or .377,.31,.19,hue,"LightSeed").Material=Enum.Material.Neon
+ local fins=({0x76BB43,0x7FE7FF,0xFF6643,0xFFC643})[w]
+ for _,side in {-1,1} do
+  local anchor=cf(.38*side,.23,.32)*rot(0,0,-side*.68)
+  if w==2 then enamel(b(m,anchor,.225,.226,.231,fins)).Transparency=.3
+  else b(m,anchor,.131,w==1 and .48 or .32,w==3 and .38 or .19,fins) end
+ end
  -- Gold-rimmed porcelain face, looking back at the player.
  local face=cf(0,.042,-.531)*rot(-1.36,0,0)
  d(m,face,.347,.139,c[2])

@@ -130,18 +130,20 @@ function G.new(s)
  end
  for i,p in s.info.goods do
   local model=A.model(root,spec.loot) loot(model,w,cf())
-  local ring=d(model,cf(0,-2.6,0),3.17,.17,spec.tint) ring.Material=Enum.Material.Neon
-  d(model,cf(0,-2.46,0),2.62,.14,0x633729)
+  local tray=d(model,cf(0,-2.48,0),2.06,.34,0xA55E31)
+  tray.Material=Enum.Material.Wood
+  d(model,cf(0,-2.25,0),1.91,.14,0xFFCB52)
   model.WorldPivot=cf() model:PivotTo(cf(p))
   g.items[i]=model
  end
- g.alert=U.frame(s.hud,470,129,340,43,U.gold,15,2)
+ g.alert=U.frame(s.hud,470,76,340,43,U.gold,15,2)
  g.alert.Visible=false
+ g.warning=U.frame(g.alert,8,37,324,4,0xCC4035,2)
  g.message=U.text(g.alert,"",5,0,330,43,19,U.ink)
- g.box=U.frame(s.hud,15,336,280,68,U.paper,13,2)
- g.title=U.text(g.box,"",9,4,238,30,19,U.ink)
+ g.box=U.frame(s.hud,15,298,280,68,0x182747,13,2)
+ g.title=U.text(g.box,"",9,4,238,30,19,0xFFD35B)
  g.hint=U.text(g.box,"",8,33,264,29,16,U.teal)
- g.arrow=U.text(g.box,"↑",247,0,39,37,28,U.teal)
+ g.arrow=U.text(g.box,"↑",242,0,39,37,28,0xFFCF47)
 end
 local function surge(g,s,t,tm,w)
  local age,source,radius,cycle=R.surge(t,w,s.info.big)
@@ -158,6 +160,7 @@ local function surge(g,s,t,tm,w)
  g.wet=soaked
  g.alert.Visible=not s.out and not s.waiting and age<7 and (soaked or age<0 or eta>-.24)
  if g.alert.Visible then
+  g.warning.Size=UDim2.fromOffset(324*math.clamp(1-math.max(0,eta)/3,0,1),4)
   g.alert.BackgroundColor3=A.color(soaked and U.paper or danger and U.gold or style[3])
   g.message.Text=if soaked then "Melambat sebentar" elseif age<0 then style[1].."  •  "..math.ceil(-age).." dtk" elseif eta<-.065 then "Gelombang lewat" elseif danger then "Lompat sekarang!" else style[1].."  •  "..string.format("%.1f",eta).." dtk  •  Naik atau lompat"
  end
@@ -253,17 +256,18 @@ function G.draw(s,tm)
    if not model.Parent then model.Parent=g.root end
    local delta=pos-at
    if delta.Magnitude<dist then nearest=delta dist=delta.Magnitude end
-   if delta.Magnitude<95 then model:PivotTo(cf(pos)*rot(0,.94*phase+i,0)) end
+   if delta.Magnitude<86 and not U.reduce and tm>=(g.nextLoot or 0) then model:PivotTo(cf(pos+Vector3.yAxis*(.12*math.sin(phase*2+i)))*rot(0,.7*phase+i,0)) end
   elseif model.Parent then model.Parent=nil end
  end
+ if tm>=(g.nextLoot or 0) then g.nextLoot=tm+.065 end
  local near=(at-info.big).Magnitude<72
  local danger=near and (look or warn)
  local count=s.data.loot or 0
- g.box.Visible=not s.out and not s.waiting and (not U.compact or danger) and (nearest~=nil or count>0 or danger)
+ g.box.Visible=not s.out and not s.waiting and ((not U.compact and not s.zoom) or danger) and (nearest~=nil or count>0 or danger)
  g.title.Text=spec.loot.."  "..count.."    •    Rekor "..(s.data.most or 0)
  g.hint.Text=if danger then (look and "Diam! Sedang dilihat" or "Awas, mulai menoleh") elseif nearest then "Ambil diam-diam   "..math.floor(dist).." stud" else "Kolektor teratas +60 koin"
- g.box.BackgroundColor3=A.color(danger and (look and 0xFFBC9C or 0xFFE289) or U.paper)
- g.hint.TextColor3=A.color(danger and 0xFFF7BB or 0xEFDEFF)
+ g.box.BackgroundColor3=A.color(danger and (look and 0x842C40 or 0x72422D) or 0x182747)
+ g.hint.TextColor3=A.color(danger and 0xFFF7BB or 0xFFF3DF)
  g.arrow.Visible=nearest~=nil
  if nearest then
   local v0=workspace.CurrentCamera.CFrame:VectorToObjectSpace(nearest)

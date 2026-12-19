@@ -155,8 +155,8 @@ function A.figure(parent,w,k)
  end
  local function limbs(x,y,feet,hands)
   for _,i in {-1,1} do
-   oval(.406*i,.27,.095,.598,.545,.718,feet,.04*i,i==1 and "FootR" or "FootL").Material=Enum.Material.Leather
-   oval(x*i,y,.096,.428,.797,.492,hands,.47*i,i==1 and "ArmR" or "ArmL")
+   oval(.406*i,.27,.095,.652,.561,.792,feet,.04*i,i==1 and "FootR" or "FootL").Material=Enum.Material.Leather
+   oval(x*i,y,.096,.493,.839,.524,hands,.47*i,i==1 and "ArmR" or "ArmL")
   end
  end
  local function scarf(y,z,s,col)
@@ -206,7 +206,11 @@ function A.figure(parent,w,k)
   tile(0,.551,0,1.408,.348,1.117,leather)
   tile(0,.63,.591,.374,.26,.09,gold)
   tile(0,.636,.641,.203,.114,.025,leather)
-  tile(0,1,-.624,1.159,1.019,.576,0x995232)
+  tile(0,1,-.624,1.223,1.053,.621,0x995232).Material=Enum.Material.Leather
+  for _,side in {-1,1} do
+   tile(side*.49,1,-.946,.096,.78,.081,leather)
+   tile(side*.49,1.21,-1.01,.146,.123,.05,gold).Material=Enum.Material.Metal
+  end
   tile(0,1.19,-.837,1.203,.609,.304,0xD38842)
   tile(0,.967,-1,.326,.255,.075,0x65352A)
   for _,i in {-1,1} do
@@ -260,7 +264,11 @@ function A.figure(parent,w,k)
  elseif w==2 then
   local tone=({0xA74FD5,0xAAD834,0x84B8F5})[k]
   limbs(1.05,.947,tone,tone)
-  oval(0,1.696,0,2.893,2.816,2.519,tone)
+  oval(0,1.696,0,2.893,2.816,2.519,tone).Reflectance=.075
+  for j=1,3 do
+   local a=j*.46
+   oval(.94*cos(a),1.7+.94*sin(a),-.946,.33-j*.047,.33-j*.047,.21,white).Transparency=.38
+  end
   if k==1 then
    for j=0,9 do
     local a=cf(0,1.704,0)*rot(0,0,j*pi/5)
@@ -300,6 +308,9 @@ function A.figure(parent,w,k)
   limbs(1.21,1.106,leather,tone)
   oval(0,.85,0,2.491,1.106,2.107,k==2 and 0xD7762A or leather)
   tile(0,1.753,0,2.558,1.841,1.996,tone)
+  tile(0,1.47,-1.021,1.41,1.33,.245,trim).Material=Enum.Material.Fabric
+  tile(0,1.86,-1.156,1.48,.43,.135,leather)
+  tile(0,1.7,-1.25,.33,.29,.1,gold).Material=Enum.Material.Metal
   if k==2 then
    for j=1,18 do
     local a=cf(1.074*cos(j*2.37),1.779+.758*sin(j*2.37),j%2==1 and .99 or -1)*rot(0,0,j)
@@ -356,6 +367,11 @@ function A.figure(parent,w,k)
    leaf(-1.217,3.324,-.29,.92,1.224,green)
   end
  end
+ -- Enamel home crest with one to three inlaid pearls.
+ local crest=cf(-.39,w==2 and 1.02 or .93,w==2 and 1.096 or w==3 and 1.043 or .587)
+ b(m,crest,.398,.398,.121,gold).Material=Enum.Material.Metal
+ b(m,crest*cf(0,0,.049),.318,.318,.094,trim)
+ for j=1,k do b(m,crest*cf((j-(k+1)/2)*.088,0,.097),.069,.098,.043,white) end
  return m
 end
 function A.accessory(m,id,c)

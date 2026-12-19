@@ -78,7 +78,7 @@ function P.pose(r,base,dt,time,speed,vertical,turn,quiet)
  local idle=(1-move)*sin(tm*3.1)
  local roll=move*wave*.079+turn*.18+idle*.023-hurt*.24
  local k=r.scale
- local hop=k*(bounce*(.16+run*.184)*move+idle*.039+.394*cheer-land*.125)*damp
+ local hop=k*(bounce*(.16+run*.184)*move+idle*.058+.394*cheer-land*.18+.07*jump)*damp
  local m=moves[r.id]
  local salute,twist=0,0
  if m then
@@ -98,7 +98,7 @@ function P.pose(r,base,dt,time,speed,vertical,turn,quiet)
   roll+=m[3]*sin(beat)*standing
   twist+=m[4]*sin(beat*.53)*standing*damp
  end
- local root=base*cf(0,hop,0)*rot(damp*(.087*move+.179*run-.18*pop-.22*hurt+.23*land),twist,roll*damp)
+ local root=base*cf(0,hop,0)*rot(damp*(.11*move+.202*run-.223*pop-.22*hurt+.23*land),twist,roll*damp)
  r.model:PivotTo(root)
  if r.sat then
   for j,p in r.sat do
@@ -106,7 +106,7 @@ function P.pose(r,base,dt,time,speed,vertical,turn,quiet)
    p.CFrame=root*cf(1.97*k*cos(a),(.41+.18*sin(3*a))*k,1.97*k*sin(a))*rot(0,a,.4)
   end
  end
- local neck=root*cf(0,1.55*k,0)*rot(damp*(idle*.072+.13*pop-.12*jump+land*.29),damp*(wave*move*.155+sin(tm*1.51)*.115-turn*.41),damp*(-roll*.46+.086*sin(tm*1.83)*(1-move)))*cf(0,-1.55*k,0)
+ local neck=root*cf(0,1.55*k,0)*rot(damp*(idle*.083+.155*pop-.157*jump+land*.33),damp*(wave*move*.155+sin(tm*1.51)*.115-turn*.41),damp*(-roll*.46+.086*sin(tm*1.83)*(1-move)))*cf(0,-1.55*k,0)
  local blink=tm%3.63<.125 or (tm%7.26>3.88 and tm%7.26<3.98) or hurt>.59
  local open=salute>.48 or pop>.33 or jump>.35 or hurt>.23 or cheer>.25 or run>.47
  for _,t in ipairs(r.parts) do
@@ -114,7 +114,7 @@ function P.pose(r,base,dt,time,speed,vertical,turn,quiet)
   if t.kind=="foot" then
    local z=wave*move*i
    local lift=math.max(0,-cos(r.step)*i)*move
-   local rise=r.riding and .143 or lift*(.39+.245*run)+jump*(.177+.107*i)
+   local rise=r.riding and .143 or lift*(.417+.291*run)+jump*(.177+.107*i)
    if m and r.victory and i==m[9] then rise+=salute*.37 end
    p.CFrame=base*rot(0,twist,0)*cf(0,rise*k+hop*(1-move*.62),k*(r.riding and .417 or z*(.46+.34*run)+jump*i*.23))*c*rot(-z*.58-.34*jump,0,-i*jump*.22)
   elseif t.kind=="arm" then

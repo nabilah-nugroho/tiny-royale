@@ -42,7 +42,7 @@ local function finish(arena,w,o)
  for _,p in arena.pads do
   local f=cf(p.at)
   band(m,f,13.94,.4,13.94,0x274D49)
-  band(m,f*cf(0,.03,0),14.9,.17,14.9,p.kind=="rush" and C.yellow or C.mint).Material=mat.Neon
+  band(m,f*cf(0,.03,0),14.9,.17,14.9,p.kind=="rush" and C.yellow or C.mint).Material=mat.SmoothPlastic
  end
  if w==1 then
   local arch=o*cf(0,0,125)
@@ -378,8 +378,8 @@ local function tea(m,c,k)
  d(m,c*cf(-.56*k,2.19*k,.61*k)*rot(pi/2,0,0),.398*k,k*.05,C.lemon)
 end
 local function rice(m,c,k)
- for i=-1,1 do
-  local q=c*rot(0,0,.241*i)
+ for i=-1,1,2 do
+  local q=c*rot(0,0,.215*i)
   d(m,q*cf(0,.57*k,0),.207,1.247*k,C.green)
   b(m,q*cf(1.417,k*.441,0)*rot(0,0,-.57),1.603,k,1.493,C.leaf)
   Art.link(m,q,v(0,k*1.183,0),v(2.6,k*1.286,0),.22,0xC59934)
@@ -428,6 +428,7 @@ local function themeProp(w,m,c,k,n)
    h(m,c*cf(0,k*.578,0),2*k,1.16*k,k*1.148,0x66AE4B,true).Transparency=1
    sculpt(m,"Tile",c*cf(0,k*.574,0)*rot(pi/2,0,0),2.04*k,k*1.19,k*1.17,0x669842,mat.Grass)
    for j=-1,1 do b(m,c*cf(j*k*.647,k*1.014,0),k*.984,k*.729,k*1.125,C.leaf) end
+   for _,side in {-1,1} do b(m,c*cf(side*k*.55,k*.48,k*.51),k*.92,k*.83,k*.46,side>0 and C.leaf or C.green) end
    Art.stem(m,c*cf(0,k*.88,0),k*.476,C.milk)
   end
  elseif w==2 then
@@ -459,7 +460,9 @@ local function themeProp(w,m,c,k,n)
    for j=-1,1 do rice(m,c*cf(j*k*.689,0,sin(j)*2),k*1.62) end
    h(m,c*cf(0,2,0),k*1.694,4.033,k*.836,C.green,true)
   elseif n==1 then
-   d(m,c*cf(0,k*.33,0),k*.963,k*.66,0xD6A234,true)
+   d(m,c*cf(0,k*.33,0),k*.963,k*.66,0xD6A234,true).Material=mat.Wood
+   for _,y in {.11,.54} do d(m,c*cf(0,k*y,0),k*.98,.44,0x955430).Material=mat.Wood end
+   for i=0,5 do b(m,c*rot(0,i*pi/3,0)*cf(0,k*.33,k*.962),.68,.73,.32,0xFFD882) end
    Art.hat(m,c*cf(0,k*.713,0),k*.76)
   elseif n==2 then
    Art.log(m,c,k*.708,.865*k) Art.log(m,c*cf(k,0,0),k*.516,k*1.1)
@@ -467,6 +470,60 @@ local function themeProp(w,m,c,k,n)
   else
    h(m,c*cf(0,k*.376,0),1.684*k,.753*k,k*1.24,0xCD9647,true)
    for i=-1,1,2 do h(m,c*cf(i*k*.46,k*.378,0),.724,k*.806,k*1.26,C.bark) end
+  end
+ end
+end
+-- Two side routes, each with a climbable lip and a single solid cover core.
+local function stations(arena,w,o)
+ local tint=({0x398961,0x5AAACC,0xBB4534,0x978447})[w]
+ local cream=0xFFF0C8
+ for _,side in {-1,1} do
+  local m=Art.model(arena.root,({"Kebun Bibit","Rak Mandi","Bekal","Lumbung"})[w])
+  local c=o*cf(side*132,0,0)*rot(0,side==1 and 0 or pi,0)
+  local function slab(y,width,height,depth,col,material)
+   return sculpt(m,"Tile",c*cf(0,y,0)*rot(pi/2,0,0),width,depth,height,col,material)
+  end
+  local material=({mat.Wood,mat.Fabric,mat.SmoothPlastic,mat.WoodPlanks})[w]
+  h(m,c*cf(0,2.95,0),19,5.9,15,tint,true,"Deck").Transparency=1
+  slab(2.94,20,5.86,16,tint,material)
+  slab(5.53,20.32,.82,16.3,cream,material)
+  slab(.58,20.14,.64,16.1,0x49313A)
+  ramp(m,c*cf(-4,0,7.5),5.92,13,9,cream)
+  for j=1,2 do
+   local q=c*cf(-4,1,-16+j*3)
+   h(m,q*cf(0,.985*(j-1),0),9,1.97*j,3.15,tint,true,"Step").Transparency=1
+   sculpt(m,"Tile",q*cf(0,.985*(j-1),0)*rot(pi/2,0,0),9,3.18,j*1.97,tint,material)
+  end
+  local f=c*cf(4,5.94,0)
+  local function jar(y,r,height,color)
+   return d(m,f*cf(0,y,0),r,height,color)
+  end
+  local top=({9,10,8,9})[w]
+  d(m,f*cf(0,top/2,0),4.1,top,tint,true,"Cover").Transparency=1
+  if w==1 then
+   jar(4,4.38,8,0xCA6640).Material=mat.Sandstone
+   jar(8,4.98,1.92,0xEC9757) jar(9,4.46,.25,0x56392F)
+   for j=1,5 do b(m,f*rot(0,j*1.257,0)*cf(2,11,0)*rot(0,0,-.84),3.6,7,2,j%2==0 and C.green or C.leaf) end
+   Art.stem(m,f*cf(0,9,0),5,side==1 and 0xFA7699 or C.yellow)
+  elseif w==2 then
+   local soap=side==1 and 0xFF8FA9 or 0x74DFCE
+   jar(4,4.42,8,soap) b(m,f*cf(0,8,0),8.85,4,8.85,soap)
+   jar(10,2,1.8,cream) jar(12,.75,2,0xACBACD).Material=mat.Metal
+   sculpt(m,"Tile",f*cf(-1.6,13,0),6,1.32,2,cream)
+   Art.duck(m,f*cf(0,3.6,4.3),.65)
+   for j=1,4 do b(m,f*cf(-4.8,j*.51,3-j),2,2,2,0xD6FAFF).Transparency=.43 end
+  elseif w==3 then
+   jar(3.4,4.5,6.8,cream) jar(7,4.86,.88,0xD44130) jar(7.8,4.32,.8,0xF56B42)
+   jar(8.8,1.34,1.36,0x52353A)
+   for _,i in {-1,1} do b(m,f*cf(i*4.58,5.63,0),2.94,1.16,2.3,0x633C32) end
+   Art.sign(m,f*cf(0,3.51,4.56),6,3,side==1 and "SAMBAL" or "KUAH",0xAA302B,cream)
+   for j=1,2 do d(m,c*cf(0,4,6+j*.47)*rot(0,0,pi/2),.18,16,0xFFC365) end
+  else
+   jar(4.2,4.45,8.4,0xCAA057).Material=mat.Wood
+   for j=1,4 do jar(j*2.12,4.63,.52,0x885735) end
+   b(m,f*cf(0,8.4,0),8.86,3,8.86,cream)
+   rice(m,f*cf(0,9,0),8)
+   for j=1,8 do b(m,f*rot(0,j*.785,0)*cf(3,9.45,0),1.24,.67,.71,0xFFE8AF) end
   end
  end
 end
@@ -485,17 +542,20 @@ function Arena.build(parent,w,origin)
   table.insert(arena.pads,{at=q.Position,kind=style})
  end
  local function gift(c,kind)
+  local at=(c*cf(0,2.2,0)).Position
+  for _,drop in arena.gifts do if (drop.at-at).Magnitude<9 and drop.kind==kind then return end end
   table.insert(arena.gifts,{at=(c*cf(0,2.2,0)).Position,kind=kind,ready=0})
  end
  if w==2 or w==3 then
   Interiors(arena,w,ground,pad,gift,ramp,tea,pump)
-  finish(arena,w,ground)
+  stations(arena,w,ground)
+ finish(arena,w,ground)
  m.Parent=parent
   return arena
  end
  local floor=({0x88BD4E,0x9EDCEB,0xE6B073,0x91B752})[w]
  local stone=({0xD1A267,0xFFF3DB,0xFFC77F,0xCA924C})[w]
- h(m,ground*cf(0,-2.01,0),384,4,384,floor,true,"Ground",w==1 and Enum.Material.Grass or Enum.Material.SmoothPlastic)
+ h(m,ground*cf(0,-2.01,0),384,4,384,floor,true,"Ground",Enum.Material.Grass)
  for i=0,3 do
   local wall=ground*rot(0,i*pi/2,0)*cf(0,0,-192)
   local wallh=w==2 and 63 or w==3 and 27 or 14
@@ -506,7 +566,7 @@ function Arena.build(parent,w,origin)
    if w==1 then
     h(m,c*cf(0,10,1.95),23,20,2.54,0xE6B46E)
     b(m,c*cf(0,18,-5),36,36+14*sin(j),29,0x60A343)
-    if j%2==0 then Art.stem(m,c*cf(0,0,5),10,C.milk) end
+    if j%4==0 then Art.stem(m,c*cf(0,0,5),10,C.milk) end
    elseif w==2 then
     for a=0,2 do h(m,c*cf(0,10.5+21*a,2),25.127,20.68,1,(a+j)%2==0 and 0x9FEFE3 or 0x76DCDA) end
    elseif w==3 then
@@ -538,7 +598,7 @@ function Arena.build(parent,w,origin)
  else
   for j=-1,1,2 do
    for k=-1,1,2 do
-    h(m,ground*cf(j*93,.015,k*93),110,.25,111,0x52BAC0)
+    h(m,ground*cf(j*93,.015,k*93),110,.25,111,0x50AFB1,false,"Irigasi",mat.Glass).Transparency=.14
     for a=1,10 do
      local c=ground*cf(j*(94+43*cos(a*1.71)),.248,k*(89+47*sin(a*1.71)))
      d(m,c,6,.23,C.green) if a%4==0 then Art.lotus(m,c,2.21) end
@@ -557,7 +617,12 @@ function Arena.build(parent,w,origin)
    for x=-1,1,2 do for z=-1,1,2 do h(m,hub*cf(x*14,19,z*11),1.02,14,1.02,C.bark,true) end end
    for j=-1,1,2 do
     local roof=h(m,hub*cf(0,29,j*7.95)*rot(j*.386,0,0),39,1.14,18.31,w==4 and C.peach or C.mint,true,"Atap")
-    if w==1 then roof.Transparency=1 roof.CastShadow=false end
+    if w==1 then roof.Transparency=1 roof.CastShadow=false
+    else
+     roof.Material=mat.WoodPlanks roof.Color=Art.color(0xB67536)
+     for n=-5,5 do h(m,roof.CFrame*cf(n*3.58,.61,0),3.41,.39,18.8+n%3,n%2==0 and 0xEFBA52 or 0xE4A444,false,"Jerami",mat.Grass) end
+     h(m,roof.CFrame*cf(0,-.75,8.89*j),40,1.5,1.22,0x7D4629,false,"Bambu",mat.Wood)
+    end
    end
   end
   if w==2 then
@@ -589,6 +654,7 @@ function Arena.build(parent,w,origin)
   local a=(i-1)*pi/6+.187
   table.insert(arena.spawns,origin+v(math.sin(a)*158,0,math.cos(a)*158))
  end
+ stations(arena,w,ground)
  finish(arena,w,ground)
  m.Parent=parent
  return arena

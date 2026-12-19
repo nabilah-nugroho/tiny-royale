@@ -35,7 +35,7 @@ local function fx(p,col,count)
  for i=1,count do
   local a=i*2.4
   local rad=(.112+.105*math.random())*(count>9 and 2.07 or 1)
-  local q=effectPart(state.effects,cf(p),v(rad,rad,rad),i%3==1 and U.paper or col,"ball")
+  local q=effectPart(state.effects,cf(p),v(rad,state.info.world==1 and rad*2 or state.info.world==4 and rad*1.62 or rad,rad),i%3==1 and U.paper or col,"ball")
   local dest=p+v(math.cos(a),math.random()*1.63-.541,math.sin(a))*(1+math.random()*(count>9 and 4 or 1.15))
   U.tween(q,.313,{Position=dest,Transparency=1}) Debris:AddItem(q,.36)
  end
@@ -53,13 +53,13 @@ local function burst(p,col,count,size)
   Debris:AddItem(ray,life+.04)
  end
 end
-local function beam(a,b,col,own)
+local function beam(a,b,col,own,id)
  local dist=(b-a).Magnitude if dist<.12 then return end
  local axis=CFrame.lookAt(a,b)
  local length=math.min(dist,own and 8 or 4)
  local speed=math.clamp(dist/620,.049,.139)
- local head=effectPart(state.effects,axis,v(.29,.29,.59),0xFFFADC,"ball")
- local tail=effectPart(state.effects,axis*cf(0,0,-length*.5),v(.145,.145,length),col,"ball")
+ local head=effectPart(state.effects,axis,v(id==3 and .48 or .24,id==3 and .48 or .24,id==2 and .85 or .46),0xFFFADC,"ball")
+ local tail=effectPart(state.effects,axis*cf(0,0,-length*.5),v(id==3 and .216 or .098,id==3 and .216 or .098,length),col,"ball")
  tail.Transparency=.18
  local tip=axis*cf(0,0,-dist)
  U.tween(head,speed,{CFrame=tip,Transparency=.65})
@@ -74,13 +74,24 @@ local function makeGift(s,i,g)
  local m=A.model(s.effects,"Drop"..i)
  local color=g.kind==4 and 0x69FFB0 or s.world.hues[g.kind]
  local root=A.box(m,cf(),.1,.1,.1,color) root.Transparency=1 m.PrimaryPart=root
- local base=A.disc(m,cf(0,-1.879,0),1.573,.157,color) base.Material=Enum.Material.Neon
  if g.kind==4 then
-  A.box(m,cf(),1.849,.616,.466,color) A.box(m,cf(),.616,1.825,.472,color)
+  local case=game.ReplicatedStorage.Tiny.KedaiShapes.Tile:Clone()
+  case.Size=v(2.87,2.14,1.24) case.CFrame=cf() case.Color=A.color(0xFFF2CF)
+  case.Anchored=true case.CanCollide=false case.CanTouch=false case.CanQuery=false case.UsePartColor=true case.Parent=m
+  A.box(m,cf(0,1.36,0),1.31,.21,.44,0x205852)
+  for _,i in {-1,1} do
+   A.box(m,cf(i*.55,1.19,0),.21,.42,.44,0x205852)
+   A.box(m,cf(0,0,.64*i),1.46,.49,.16,0xE73840)
+   A.box(m,cf(0,0,.65*i),.48,1.44,.16,0xE73840)
+   A.box(m,cf(i*1.08,0,0),.21,2.17,1.27,0x36BD96)
+  end
  else
   local item=A.item(m,s.info.world,g.kind)
-  item:ScaleTo(1.45) item:PivotTo(cf())
+  item:ScaleTo(1.34) item:PivotTo(cf())
+  A.disc(m,cf(0,-1.31,0),1.06,.31,0x202D47)
+  A.disc(m,cf(0,-1.15,0),.94,.11,color)
  end
+ for _,part in m:GetDescendants() do if part:IsA("BasePart") then part.CastShadow=false end end
  m:PivotTo(cf(g.at))
  s.gifts[i]=m
 end
@@ -175,8 +186,42 @@ local function hud(s)
  HUD.mount(s,actions)
  Controls.start(s,actions)
 end
+local function mood(s)
+ local light=game:GetService("Lighting")
+ local palette=({
+  {14.4,0xFFF6DE,0xFFF7B9,.14},{11.2,0xE7FBFF,0xAAEFFF,.09},
+  {15.7,0xFFECDC,0xFFCC88,.105},{16.1,0xFFF1D9,0xFFDA75,.16}
+ })[s.info.world]
+ local old={ClockTime=light.ClockTime,Ambient=light.Ambient,OutdoorAmbient=light.OutdoorAmbient,GlobalShadows=light.GlobalShadows,FogColor=light.FogColor}
+ local bloom=light:FindFirstChildOfClass("BloomEffect")
+ local was=bloom and bloom.Enabled
+ if bloom then bloom.Enabled=false end
+ light.ClockTime=palette[1] light.GlobalShadows=true
+ light.Ambient=A.color(0x999AB0) light.OutdoorAmbient=A.color(0xAFB5CC)
+ local tone=Instance.new("ColorCorrectionEffect")
+ tone.Contrast=.055 tone.Saturation=.035 tone.Brightness=.024 tone.TintColor=A.color(palette[2]) tone.Parent=light
+ local glow=Instance.new("BloomEffect")
+ glow.Intensity=.09 glow.Size=16 glow.Threshold=1.27 glow.Parent=light
+ local air=Instance.new("Atmosphere")
+ air.Density=palette[4] air.Haze=.48 air.Color=A.color(s.world.sky) air.Parent=light
+ s.restore=function()
+  for k,val in old do light[k]=val end
+  tone:Destroy() glow:Destroy() air:Destroy()
+  if bloom then bloom.Enabled=was end
+ end
+ if U.reduce then return end
+ local source=effectPart(s.effects,cf(s.info.pos),v(62,.2,62),palette[3])
+ source.Transparency=1 s.motes=source
+ local e=Instance.new("ParticleEmitter")
+ e.Texture="rbxasset://textures/particles/sparkles_main.dds"
+ e.Color=ColorSequence.new(A.color(palette[3])) e.Rate=6 e.Lifetime=NumberRange.new(2,4)
+ e.Speed=NumberRange.new(1,3) e.SpreadAngle=Vector2.new(38,38)
+ e.Size=NumberSequence.new(.23) e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.48,.42),NumberSequenceKeypoint.new(1,1)})
+ e.Parent=source
+end
 function B.stop()
  if not state then return end
+ if state.restore then state.restore() end
  U.scene(0)
  Controls.stop(state)
  Ride.stop(state)
@@ -194,6 +239,8 @@ function B.begin(info,call,onSpectate,pref)
  B.stop() U.clear() U.fade.Visible=false U.scene(info.world)
  local s={pref=pref,info=info,onSpectate=onSpectate,world=R.Worlds[info.world],call=call,people={},gifts={},bag=R.inventory(),effects=A.model(workspace,"LocalCandy"),
   fire=false,zoom=false,kick=0,lastSlide=-100,jumped=false,boost=0,markUntil=0,flash=0,status="",statusUntil=0,nextFire=0}
+ mood(s)
+ s.rim=Instance.new('Highlight') s.rim.DepthMode=Enum.HighlightDepthMode.Occluded s.rim.FillTransparency=.88 s.rim.OutlineTransparency=.25 s.rim.Enabled=false s.rim.Parent=s.effects
  state=s s.first=first s.arrival=true
  s.hero=Actors.make(s,info.me) s.hero.p=info.pos
  s.query=RaycastParams.new()
@@ -241,7 +288,7 @@ local function drawDash(s,tm)
   if not pos then continue end
   local dist=(pos-here).Magnitude
   nearest=math.min(nearest,dist)
-  if dist>112 then
+  if dist>92 then
    if e.icons[i] then e.icons[i]:Destroy() e.icons[i]=nil end
    continue
   end
@@ -254,9 +301,7 @@ local function drawDash(s,tm)
    A.ball(egg,cf(-.61,1.26,1.09),.78,.42,.47,0xFFFAD5)
    A.ball(egg,cf(0,-1.12,0),4.62,1.48,4.62,0xFFF8D9)
    if dist<75 then A.face(egg,cf(0,.14,1.57),1.37) end
-   local loop=RS.KedaiShapes.Rim:Clone()
-   loop.Size=v(.1,5.86,5.86) loop.CFrame=cf(0,-1.29,0)*rot(0,0,math.pi/2)
-   loop.Color=A.color(0xFFD537) loop.Material=Enum.Material.Neon loop.Parent=egg
+   A.sprout(egg,cf(0,1.91,0),.74)
    for _,part in egg:GetChildren() do if part:IsA("BasePart") then part.CastShadow=false part.CanQuery=false end end
   end
   local a=tm-e.born
@@ -351,10 +396,11 @@ function B.message(kind,x)
    who.rig.pop=tm src=who.hand.LightSeed.Position
   end
   local color=s.world.hues[x.kind]
-  beam(src,x.b,color,own)
+  if not own and math.min((src-s.hero.p).Magnitude,(x.b-s.hero.p).Magnitude)>135 then return end
+  beam(src,x.b,color,own,x.kind)
   if x.touch then
    fx(x.b,color,U.reduce and 1 or 5)
-   if own then burst(x.b,color,8,1.244) end
+   if own then burst(x.b,color,3+x.kind*2,.67+x.kind*.32) end
   elseif own and (x.b-x.a).Magnitude<R.Spells[x.kind].reach-.05 then
    fx(x.b,color,U.reduce and 1 or 3)
   end
@@ -362,8 +408,8 @@ function B.message(kind,x)
   s.chain=(tm-(s.struck or 0)<1.06 and s.chain+1 or 1)
   s.struck=tm s.finish=x.ko
   HUD.damage(s,x)
-  if x.ko then s.hero.rig.joy=tm end
-  s.mark.Text=x.ko and "KO!" or tostring(x.amount)
+  if x.ko then s.hero.rig.joy=tm burst(x.p,U.gold,8,2.28) end
+  s.mark.Text=x.ko and "KO!" or s.chain>=3 and ("×"..s.chain) or tostring(x.amount)
   s.mark.TextColor3=A.color(x.ko and U.gold or U.white)
   s.markUntil=tm+(x.ko and .65 or .29)
   if not U.reduce then
@@ -434,7 +480,8 @@ function B.render(dt)
  drawDash(s,tm)
  if not s.giftUpdate or tm-s.giftUpdate>.057 then
   s.giftUpdate=tm
-  local closest=10 s.nearGift=nil
+  local closest=13 s.nearGift=nil s.rim.Enabled=false
+  if s.motes then s.motes.Position=s.hero.p-Y*2 end
   local cam=workspace.CurrentCamera
   if not s.promptQuery then
    s.promptQuery=RaycastParams.new()
@@ -444,10 +491,10 @@ function B.render(dt)
   s.nearSeed=peek and peek.Instance:GetAttribute("TinySeed")
   for i,drop in ipairs(s.info.gifts) do
    if not s.gifts[i] and tm>=drop.ready then makeGift(s,i,drop) end
-   if s.gifts[i] and (workspace.CurrentCamera.CFrame.Position-drop.at).Magnitude<102 then
+   if s.gifts[i] and (workspace.CurrentCamera.CFrame.Position-drop.at).Magnitude<78 then
     local d=(drop.at-s.hero.p).Magnitude
-    if d<closest and (drop.kind~=4 or (s.lastLife or R.Health)<R.Health) then closest=d s.nearGift=drop.kind end
-    s.gifts[i]:PivotTo(cf(drop.at)*rot(0,m*1.4+i,0))
+    if d<closest and (drop.kind~=4 or (s.lastLife or R.Health)<R.Health) then closest=d s.nearGift=drop.kind s.rim.Adornee=s.gifts[i] s.rim.Enabled=true s.rim.OutlineColor=A.color(drop.kind==4 and 0x6EFFAD or 0xFFDA5B) end
+    s.gifts[i]:PivotTo(cf(drop.at+Y*(.134*math.sin(m*2+i)))*rot(0,m*.77+i,0))
    end
   end
  end
@@ -501,6 +548,10 @@ function B.render(dt)
  end
  hum.CameraOffset=hum.CameraOffset:Lerp(v(0,sliding and -.91 or -.142,0),alpha)
  local move=hum.MoveDirection.Magnitude
+ if s.falling and hum.FloorMaterial~=Enum.Material.Air then
+  if not U.reduce and not s.riding and s.third then fx(s.hero.p-Y*2.66,s.world.sky,4) end
+  s.falling=false
+ elseif root.AssemblyLinearVelocity.Y< -17 then s.falling=true end
  U.walk(s.hero.rig,tm,move*hum.WalkSpeed,waitFor<=0 and not sliding and not s.riding and hum.FloorMaterial~=Enum.Material.Air)
  local jump=math.clamp(root.AssemblyLinearVelocity.Y/91,-.7,.7)
  -- Auto vault over a low, narrow obstacle while sprinting.
@@ -561,7 +612,7 @@ function B.render(dt)
  local sway=phase*(move*.045*math.cos(m*7)+.012*math.sin(m*2.6))
  local lift=phase*(.037*bob-.133*jump-.416*charging-.75*swap+.051*s.kick)
  local depth=(s.zoom and -2.25 or -2.27)-math.min(1,s.viewBlend or 0)*.56
- s.equip:PivotTo(cam.CFrame*cf(ox+sway,oy+lift,depth+.144*kick)*rot(.206+.127*kick,math.pi+.336,phase*(-.09-.679*charging+.04*kick)))
+ s.equip:PivotTo(cam.CFrame*cf(ox+sway,oy+lift,depth+.179*kick-.13*charging)*rot(.206+.127*kick,math.pi+.336,phase*(-.09-.806*charging+.04*kick)))
  s.pearl.Transparency=fill>0 and .65 or .03
  if (s.shield or 0)>tm and s.alert.Text=="" then s.alert.Text="Terlindung  •  "..math.ceil(s.shield-tm).." dtk" end
  if tm<(s.skillUntil or 0) and s.alert.Text=="" then s.alert.Text=s.skill.."!"
@@ -576,7 +627,7 @@ function B.render(dt)
  HUD.draw(s,tm,fill)
  if waitFor<=0 and (s.fire or (s.pending or 0)>tm) and tm>=s.nextFire and fill<=0 and s.bag.energy[s.bag.slot]>0 then
   s.pending=nil
-  s.nextFire=tm+R.Spells[s.held].rate+.003 s.kick=1
+  s.nextFire=tm+R.Spells[s.held].rate+.003 s.kick=s.held==2 and .65 or s.held==3 and 1.27 or 1
   local aim=Actors.direction(s,cam)
   s.call("cast",s.peek==0 and aim or {dir=aim,facing=facing,reach=s.peekOffset.Magnitude})
   s.hero.rig.pop=tm

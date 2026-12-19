@@ -63,7 +63,19 @@ end
 function L.reveal(item)
  L.dismiss()
  if U.compact and U.content:FindFirstChild("RoundHUD") then U.sfx(item.tier>=5 and "win" or "pickup") return end
- local box=show(nil,item,24,224) box.Name="CollectionReveal"
+ local battle=U.content:FindFirstChild("RoundHUD")
+ local x,y=battle and 16 or 24,battle and 373 or 224
+ local box
+ if battle then
+  box=f(nil,x,y,278,59,0x172846,16)
+  U.stroke(box,1.6,shades[item.tier])
+  portrait(box,2,1,56,item)
+  t(box,R.Species[item.w],58,2,211,28,21,0xFFF4D7)
+  t(box,R.ItemRarities[item.tier].."  •  +"..item.value.." koin",58,29,211,25,17,0xFFCF55)
+ else
+  box=show(nil,item,x,y)
+ end
+ box.Name="CollectionReveal"
  box.ZIndex=28
  local function close()
   if L.last==box then L.dismiss() end
@@ -71,11 +83,11 @@ function L.reveal(item)
  local skip=U.node("TextButton",box,{Name="DismissItem",Text="",BackgroundTransparency=1,ZIndex=5,Size=UDim2.fromScale(1,1)})
  skip.Activated:Connect(close)
  L.last=box
- task.delay(item.tier>=5 and 3.25 or 1.68,close)
+ task.delay(battle and (item.tier>=5 and 2 or 1.28) or (item.tier>=5 and 3.25 or 1.68),close)
  box.Parent=U.content
  if not U.reduce then
-  box.Position=UDim2.fromOffset(-445,224)
-  U.tween(box,.28,{Position=UDim2.fromOffset(24,224)},true)
+  box.Position=UDim2.fromOffset(-box.Size.X.Offset-5,y)
+  U.tween(box,.22,{Position=UDim2.fromOffset(x,y)},true)
  end
  U.sfx(item.tier>=5 and "win" or "pickup")
 end

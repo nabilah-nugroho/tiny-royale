@@ -27,14 +27,14 @@ function D.plant(r)
    local m=A.model(r.arena.root,"Benih"..i)
    local c=CFrame.new(p)
    local shell=A.ball(m,c,4.31,4.31,4.31,0x60FBE1)
-   shell.CanQuery=true shell.Material=Enum.Material.Glass shell.Transparency=.54
+   shell.CanQuery=true shell.Material=Enum.Material.Glass shell.Transparency=.78
    A.ball(m,c,2.44,2.88,2.45,0xFFF2B2)
    A.sprout(m,c*CFrame.new(0,1.39,0),1.8)
    for j=-1,1,2 do
     A.face(m,c*CFrame.Angles(0,j==1 and 0 or math.pi,0)*CFrame.new(0,0,1.112),.96)
    end
-   local ring=A.disc(m,c*CFrame.new(0,-2.96,0),1.51,.09,0x44FFB0)
-   ring.Material=Enum.Material.Neon
+   A.disc(m,c*CFrame.new(0,-2.53,0),1.33,.98,0xBB643B)
+   A.disc(m,c*CFrame.new(0,-2.04,0),1.55,.32,0xFFAB61)
    shell:SetAttribute("TinySeed",true)
    table.insert(r.seeds,{p=p,m=m})
   end
